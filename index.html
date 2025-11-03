@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ACOK Arcade v3 — Roulette • Blackjack • War • 3‑Card Poker</title>
+<meta name="description" content="Alpha Cock (ACOK) — Pulse neon arcade demos with leaderboards and streak rewards.">
+<style>
+:root{
+  --bg:#070512; --panel:rgba(255,255,255,.06); --stroke:rgba(255,255,255,.16);
+  --txt:#e8f2ff; --muted:#bcd0ff; --mag:#ff00ff; --cyn:#00ffff; --gold:#ffd84d;
+  --green:#11b86d; --red:#ff4d5a;
+}
+*{box-sizing:border-box} html,body{height:100%} body{margin:0;background:radial-gradient(1000px 700px at 50% -10%, #1b237f 0%, #070512 60%, #05040b 100%);color:var(--txt);font-family:system-ui,Segoe UI,Roboto,Arial;-webkit-tap-highlight-color:transparent}
+a{color:#9ad1ff;text-decoration:none} a:hover{text-decoration:underline}
+.top{display:flex;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--stroke);background:rgba(8,10,26,.78);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.3px}
+.brandMark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--mag),var(--cyn));position:relative;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.brandMark canvas{position:absolute;inset:0}
+.nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.btn{padding:10px 12px;border-radius:12px;border:1px solid var(--stroke);background:linear-gradient(180deg,#fff,#cfe8ff);color:#000;font-weight:800}
+.btn.neon{background:linear-gradient(90deg,var(--mag),var(--cyn));border:none}
+.btn.ghost{background:transparent;color:var(--txt)}
+.main{padding:10px}
+.panel{border:1px solid var(--stroke);background:var(--panel);border-radius:16px;padding:12px;margin:10px 0;position:relative;overflow:hidden}
+h1,h2{margin:.3em 0}.tiny{font-size:12px;opacity:.75}.small{font-size:13px;opacity:.85}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.col{flex:1;min-width:260px}
+.canvasWrap{border:1px solid var(--stroke);border-radius:16px;overflow:hidden;background:#0b1333}
+canvas{width:100%;height:auto;display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.cell{position:relative;padding:10px;border-radius:10px;border:1px solid var(--stroke);text-align:center;font-weight:900}
+.cell .chipMark{position:absolute;top:4px;right:4px;background:linear-gradient(90deg,var(--gold),#ffc84d);color:#000;border-radius:999px;padding:2px 6px;font-size:11px;border:1px solid rgba(0,0,0,.25)}
+.cell.red{background:#2b0d18;border-color:rgba(255,0,64,.35);color:#ff9aa8}
+.cell.black{background:#0d0f1d;border-color:rgba(255,255,255,.12);color:#cdd5ff}
+.cell.green{background:#07271b;border-color:rgba(0,255,170,.3);color:#9ff2c8}
+.hrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.hbtn{position:relative;padding:10px;border-radius:10px;border:1px solid var(--stroke);text-align:center;font-weight:900;background:rgba(255,255,255,.05)}
+.hbtn .chipMark{position:absolute;top:4px;right:4px;background:linear-gradient(90deg,var(--gold),#ffc84d);color:#000;border-radius:999px;padding:2px 6px;font-size:11px;border:1px solid rgba(0,0,0,.25)}
+.kit{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.06);font-size:12px;margin-right:6px}
+.footer{opacity:.6;text-align:center;padding:12px}
+.hidden{display:none}
+.hero{display:grid;gap:14px;grid-template-columns:1.2fr .8fr;align-items:center}
+@media (max-width:880px){ .hero{grid-template-columns:1fr} }
+.card{border:1px solid var(--stroke);background:rgba(255,255,255,.05);border-radius:16px;padding:12px}
+.callout{border:1px dashed var(--stroke);background:rgba(255,255,255,.04);padding:12px;border-radius:12px}
+.ctaRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.cta{padding:12px 14px;border-radius:14px;border:none;font-weight:900}
+.cta.primary{background:linear-gradient(90deg,var(--mag),var(--cyn));color:#000}
+.cta.secondary{background:linear-gradient(180deg,#fff,#d7ebff);color:#000;border:1px solid var(--stroke)}
+.watermark{position:absolute;inset:0;pointer-events:none;opacity:.15}
+/* Cards UI */
+.table{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.stack{flex:1;min-width:280px}
+.playbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tag{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.06)}
+.cardRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.card{width:56px;height:78px;border-radius:8px;border:1px solid var(--stroke);background:linear-gradient(180deg,#ffffff,#e9f2ff);color:#000;display:flex;align-items:center;justify-content:center;font-weight:900}
+.card.red{color:#c9142d}
+.result{padding:8px 10px;border-radius:10px;border:1px solid var(--stroke);background:rgba(255,255,255,.06);min-height:38px}
+/* Peacock overlay */
+#peacock{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9999;background:rgba(5,6,20,.75)}
+#peacock .burst{font-size:80px;text-shadow:0 0 24px #ff00ff, 0 0 48px #00ffff;font-weight:900}
+/* Leaderboards */
+#loginPanel input{padding:10px;border-radius:10px;border:1px solid var(--stroke);background:rgba(255,255,255,.08);color:var(--txt)}
+.lbGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lbBox{border:1px solid var(--stroke);border-radius:12px;padding:10px;background:rgba(255,255,255,.05)}
+.lbBox h4{margin:0 0 6px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="brandMark"><canvas id="logoMark" width="36" height="36"></canvas></div>
+    <div>ALPHA COCK <span class="tiny" style="opacity:.8">ACOK</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn" data-nav="home">Home</button>
+    <button class="btn" data-nav="roulette">Roulette</button>
+    <button class="btn" data-nav="blackjack">Blackjack</button>
+    <button class="btn" data-nav="war">War</button>
+    <button class="btn" data-nav="poker">3‑Card Poker</button>
+    <button class="btn" data-nav="leaderboards">Leaderboards</button>
+    <button class="btn" data-nav="about">About</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- HOME -->
+  <section id="home" class="panel">
+    <canvas id="wmHome" class="watermark" width="1400" height="700"></canvas>
+    <div class="hero">
+      <div>
+        <h1>ACOK — Pulse Neon Arcade</h1>
+        <p class="small">For‑fun demos with local leaderboards. Streak and win triggers spawn a glorious 🦚 peacock on screen.</p>
+        <div class="ctaRow">
+          <button class="cta primary" data-nav="roulette">🎰 Play Roulette</button>
+          <button class="cta secondary" data-nav="blackjack">🂡 Blackjack</button>
+          <button class="cta secondary" data-nav="war">⚔️ War</button>
+          <button class="cta secondary" data-nav="poker">🃏 3‑Card Poker</button>
+        </div>
+      </div>
+      <div class="card" id="loginPanel">
+        <h3 style="margin-top:0">Enter Player Name</h3>
+        <input id="playerNameInput" placeholder="Name">
+        <button class="btn neon" id="saveName">Save</button>
+        <div class="tiny">Name saves on your device and is used on leaderboards.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROULETTE -->
+  <section id="roulette" class="panel hidden">
+    <canvas id="wmRoulette" class="watermark" width="1400" height="700"></canvas>
+    <div class="row">
+      <div class="col">
+        <h2>Roulette</h2>
+        <div class="canvasWrap"><canvas id="wheel" width="520" height="520"></canvas></div>
+        <div class="kit">
+          <span class="badge">Balance: <b id="balance">10,000</b> demo</span>
+          <span class="badge">Bet: <b id="betTotal">0</b></span>
+          <button id="spin" class="btn neon">SPIN</button>
+          <button id="clear" class="btn">Clear</button>
+        </div>
+        <div class="kit">
+          <span class="small">Chip:</span>
+          <button class="btn ghost chip" data-chip="10">10</button>
+          <button class="btn ghost chip sel" data-chip="50">50</button>
+          <button class="btn ghost chip" data-chip="100">100</button>
+          <button class="btn ghost chip" data-chip="500">500</button>
+          <button class="btn ghost chip" data-chip="1000">1000</button>
+        </div>
+      </div>
+      <div class="col">
+        <h2>Place Bets</h2>
+        <div class="hrow">
+          <button class="hbtn" data-bet="RED">RED (1:1)</button>
+          <button class="hbtn" data-bet="BLACK">BLACK (1:1)</button>
+          <button class="hbtn" data-bet="ODD">ODD (1:1)</button>
+          <button class="hbtn" data-bet="EVEN">EVEN (1:1)</button>
+          <button class="hbtn" data-bet="LOW">1–18 (1:1)</button>
+          <button class="hbtn" data-bet="HIGH">19–36 (1:1)</button>
+        </div>
+        <div class="hrow">
+          <button class="hbtn" data-bet="D1">1st 12 (2:1)</button>
+          <button class="hbtn" data-bet="D2">2nd 12 (2:1)</button>
+          <button class="hbtn" data-bet="D3">3rd 12 (2:1)</button>
+          <div></div><div></div><div></div>
+        </div>
+        <div class="small" style="margin-top:6px">Single Numbers (35:1)</div>
+        <div id="numGrid" class="grid"></div>
+        <div class="tiny" id="status">Ready.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLACKJACK -->
+  <section id="blackjack" class="panel hidden">
+    <canvas id="wmBJ" class="watermark" width="1400" height="700"></canvas>
+    <h2>Blackjack (Demo)</h2>
+    <div class="table">
+      <div class="stack">
+        <div class="tag">Dealer</div>
+        <div id="dealerRow" class="cardRow"></div>
+        <div class="tag" id="dealerVal">Value: 0</div>
+      </div>
+      <div class="stack">
+        <div class="tag">You</div>
+        <div id="playerRow" class="cardRow"></div>
+        <div class="tag" id="playerVal">Value: 0</div>
+        <div class="playbar">
+          <button class="btn neon" id="bjDeal">Deal</button>
+          <button class="btn" id="bjHit">Hit</button>
+          <button class="btn" id="bjStand">Stand</button>
+          <button class="btn ghost" id="bjReset">Reset</button>
+        </div>
+        <div id="bjResult" class="result tiny"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WAR -->
+  <section id="war" class="panel hidden">
+    <canvas id="wmWar" class="watermark" width="1400" height="700"></canvas>
+    <h2>War (Demo)</h2>
+    <div class="table">
+      <div class="stack">
+        <div class="tag">Dealer</div>
+        <div id="warDealer" class="cardRow"></div>
+      </div>
+      <div class="stack">
+        <div class="tag">You</div>
+        <div id="warPlayer" class="cardRow"></div>
+        <div class="playbar">
+          <button class="btn neon" id="warDraw">Draw</button>
+          <button class="btn ghost" id="warReset">Reset</button>
+        </div>
+        <div id="warResult" class="result tiny"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-CARD POKER -->
+  <section id="poker" class="panel hidden">
+    <canvas id="wmPoker" class="watermark" width="1400" height="700"></canvas>
+    <h2>3‑Card Poker (Ante + Play + Pair Plus)</h2>
+    <div class="small">Dealer qualifies on Q high or better. Pair Plus pays regardless of dealer.</div>
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <b>Pair Plus Payouts</b>
+          <div class="tiny">Pair 1:1 • Flush 3:1 • Straight 6:1 • Three of a Kind 30:1 • Straight Flush 40:1</div>
+        </div>
+        <div class="table">
+          <div class="stack">
+            <div class="tag">Dealer</div>
+            <div id="ppDealer" class="cardRow"></div>
+            <div class="tag" id="ppDealerVal">Rank: —</div>
+          </div>
+          <div class="stack">
+            <div class="tag">You</div>
+            <div id="ppPlayer" class="cardRow"></div>
+            <div class="tag" id="ppPlayerVal">Rank: —</div>
+            <div class="playbar">
+              <button class="btn neon" id="ppDeal">Deal</button>
+              <button class="btn" id="ppPlay">Play</button>
+              <button class="btn ghost" id="ppFold">Fold</button>
+              <button class="btn ghost" id="ppReset">Reset</button>
+            </div>
+            <div class="tiny">Demo credits — Ante: 100 • Pair+ (optional): 50</div>
+            <div id="ppResult" class="result tiny"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARDS -->
+  <section id="leaderboards" class="panel hidden">
+    <h2>Leaderboards</h2>
+    <div class="lbGrid">
+      <div class="lbBox"><h4>Roulette</h4><div id="lbRoulette">No scores</div></div>
+      <div class="lbBox"><h4>Blackjack</h4><div id="lbBlackjack">No scores</div></div>
+      <div class="lbBox"><h4>War</h4><div id="lbWar">No scores</div></div>
+      <div class="lbBox"><h4>3‑Card Poker</h4><div id="lbPoker">No scores</div></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="panel hidden">
+    <canvas id="wmAbout" class="watermark" width="1400" height="700"></canvas>
+    <h2>About ACOK</h2>
+    <p class="small">Wallet‑free, off‑chain demos. Wins update your local leaderboards. Streak effects and peacocks are for hype only.</p>
+  </section>
+</div>
+
+<div id="peacock"><div class="burst">🦚 ALPHA!</div></div>
+<div class="footer tiny">© Alpha Cock — Demo build v3. No gambling; RNG demos only.</div>
+
+<script>
+/* Router */
+const sections=['home','roulette','blackjack','war','poker','leaderboards','about'];
+document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
+  const id=b.getAttribute('data-nav'); sections.forEach(s=>document.getElementById(s).classList.add('hidden')); document.getElementById(id).classList.remove('hidden');
+}));
+
+/* Watermark simple pulse */
+function paintWM(id){
+  const c=document.getElementById(id); if(!c) return;
+  const rect=c.parentElement.getBoundingClientRect();
+  c.width = rect.width*2; c.height = rect.height*2;
+  const ctx=c.getContext('2d'); ctx.scale(2,2);
+  ctx.clearRect(0,0,rect.width,rect.height);
+  for(let i=0;i<12;i++){
+    ctx.fillStyle = i%2? 'rgba(255,0,255,.14)':'rgba(0,255,255,.14)';
+    ctx.beginPath();
+    ctx.ellipse(rect.width*0.35 + Math.cos(i)*rect.height*0.4, rect.height*0.5 + Math.sin(i)*rect.height*0.2, rect.height*0.12, rect.height*0.04, i, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+['wmHome','wmRoulette','wmBJ','wmWar','wmPoker','wmAbout'].forEach(paintWM);
+
+/* Logo icon */
+(function(){
+  const m=document.getElementById('logoMark'); const ctx=m.getContext('2d');
+  ctx.clearRect(0,0,m.width,m.height);
+  ctx.strokeStyle='rgba(255,255,255,.25)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(m.width/2,m.height/2,14,0,Math.PI*2); ctx.stroke();
+  const g=ctx.createLinearGradient(0,0,m.width,m.height); g.addColorStop(0,'#00ffff'); g.addColorStop(1,'#ff00ff');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(m.width/2+4,m.height/2-2,5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ffd84d'; ctx.beginPath(); ctx.moveTo(m.width/2+8,m.height/2-2); ctx.lineTo(m.width/2+14,m.height/2); ctx.lineTo(m.width/2+8,m.height/2+2); ctx.closePath(); ctx.fill();
+})();
+
+/* Username + local leaderboards */
+let playerName = localStorage.getItem("acokPlayerName") || "";
+if(playerName){ const inp=document.getElementById("playerNameInput"); if(inp) inp.value=playerName; }
+let wins = JSON.parse(localStorage.getItem("acokWins") || '{"roulette":{},"blackjack":{},"war":{},"poker":{}}');
+function saveWins(){ localStorage.setItem("acokWins", JSON.stringify(wins)); }
+function renderBoards(){
+  function block(game, id){
+    const list = Object.entries(wins[game]).sort((a,b)=>b[1]-a[1]);
+    document.getElementById(id).innerHTML = list.map(([n,w])=>`${n}: ${w}`).join("<br>") || "No scores";
+  }
+  block("roulette","lbRoulette");
+  block("blackjack","lbBlackjack");
+  block("war","lbWar");
+  block("poker","lbPoker");
+}
+renderBoards();
+document.getElementById("saveName").onclick=()=>{
+  const v=document.getElementById("playerNameInput").value.trim();
+  if(!v) return alert("Enter a name");
+  playerName=v; localStorage.setItem("acokPlayerName", playerName);
+  alert("Saved!");
+};
+
+/* Peacock effect */
+function showPeacock(){
+  const p=document.getElementById("peacock");
+  p.style.display='flex';
+  setTimeout(()=>{ p.style.display='none'; }, 1200);
+}
+function addWin(game){
+  if(!playerName){ alert("Enter your name first (Home)"); return; }
+  wins[game][playerName] = (wins[game][playerName]||0)+1;
+  saveWins();
+  renderBoards();
+}
+
+/* ========= Roulette ========= */
+function rand(){ return Math.random(); }
+const numbers=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const colors={}; const redSet=new Set([32,19,21,25,34,27,36,30,23,5,16,1,14,9,18,7,12,3]); numbers.forEach(n=>colors[n]=(n===0)?'green':(redSet.has(n)?'red':'black'));
+const cv=document.getElementById('wheel'), cx=cv.getContext('2d'), W=cv.width, H=cv.height, R=W/2-10;
+let spinAngle=0, spinSpeed=0, ballAngle=0, ballSpeed=0, spinning=false;
+function drawWheel(){
+  cx.clearRect(0,0,W,H);
+  const grd=cx.createRadialGradient(W/2,H/2,60,W/2,H/2,R+20); grd.addColorStop(0,'#0d1232'); grd.addColorStop(1,'#070a1c'); cx.fillStyle=grd; cx.beginPath(); cx.arc(W/2,H/2,R+10,0,Math.PI*2); cx.fill();
+  const n=numbers.length, step=(Math.PI*2)/n;
+  for(let i=0;i<n;i++){
+    const a=spinAngle + i*step; const nVal=numbers[i];
+    cx.beginPath(); cx.moveTo(W/2,H/2); cx.arc(W/2,H/2,R-10,a,a+step,false); cx.closePath();
+    let col=colors[nVal]; cx.fillStyle=(col==='red')?'#7a1131':(col==='black')?'#0b0f1c':'#0b3a1f'; cx.fill();
+    cx.strokeStyle='rgba(255,255,255,.08)'; cx.lineWidth=1; cx.stroke();
+    cx.save(); cx.translate(W/2,H/2); cx.rotate(a+step/2); cx.textAlign='right'; cx.textBaseline='middle';
+    cx.fillStyle=(col==='black')?'#cdd5ff':'#ffd4dc'; if(col==='green') cx.fillStyle='#9ff2c8'; cx.font='bold 14px system-ui,Arial'; cx.fillText(String(nVal), R-20, 0); cx.restore();
+  }
+  cx.strokeStyle='rgba(255,255,255,.2)'; cx.lineWidth=6; cx.beginPath(); cx.arc(W/2,H/2,R-6,0,Math.PI*2); cx.stroke();
+  cx.strokeStyle='rgba(255,0,255,.35)'; cx.lineWidth=2; cx.beginPath(); cx.arc(W/2,H/2,R-36,0,Math.PI*2); cx.stroke();
+  const ballR=R-28, bx=W/2 + ballR*Math.cos(ballAngle), by=H/2 + ballR*Math.sin(ballAngle);
+  const g=cx.createRadialGradient(bx-3,by-3,3,bx,by,8); g.addColorStop(0,'#fff8c4'); g.addColorStop(1,'#a58d2a'); cx.fillStyle=g; cx.beginPath(); cx.arc(bx,by,7,0,Math.PI*2); cx.fill();
+}
+let balance=10000, betUnit=50; const betMap={};
+function updateHud(){ document.getElementById('balance').textContent=balance.toLocaleString(); document.getElementById('betTotal').textContent=totalBet().toLocaleString(); }
+function totalBet(){ return Object.values(betMap).reduce((a,b)=>a+b,0); }
+function markChip(el, key){
+  let m=el.querySelector('.chipMark');
+  if(!m){ m=document.createElement('span'); m.className='chipMark'; el.appendChild(m); }
+  m.textContent = (betMap[key]||0).toLocaleString();
+  if((betMap[key]||0)===0) m.remove();
+}
+function addBet(key, el){
+  const amt=betUnit; if(balance<amt){ setStatus('Not enough demo credits.'); return; }
+  balance-=amt; betMap[key]=(betMap[key]||0)+amt; updateHud(); setStatus('Bet '+key+' +'+amt);
+  if(el) markChip(el,key);
+}
+function clearBets(){
+  const refund=totalBet(); for(const k in betMap) delete betMap[k]; balance+=refund; updateHud(); setStatus('Bets cleared (+'+refund+')');
+  document.querySelectorAll('.chipMark').forEach(x=>x.remove());
+}
+function setStatus(t){ const s=document.getElementById('status'); if(s) s.textContent=t; }
+/* Number grid build with chip markers */
+const grid=document.getElementById('numGrid');
+for(let r=12;r>=0;r--){
+  if(r===12){
+    const c=document.createElement('div'); c.className='cell green'; c.textContent='0';
+    c.onclick=()=>addBet('N0', c); grid.appendChild(c); continue;
+  }
+  for(let cix=1;cix<=3;cix++){
+    const num=r*3+cix, nVal=num; const div=document.createElement('div'); const col=colors[nVal];
+    div.className='cell ' + (col==='red'?'red':'black'); div.textContent=String(nVal);
+    div.onclick=(()=>addBet('N'+nVal, div)); grid.appendChild(div);
+  }
+}
+/* Outside bet buttons with chip markers */
+document.querySelectorAll('.hbtn').forEach(b=>b.addEventListener('click',()=>addBet(b.dataset.bet, b)));
+document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{ document.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel')); ch.classList.add('sel'); betUnit=parseInt(ch.dataset.chip,10); }));
+document.getElementById('clear').onclick=clearBets;
+/* Spin */
+function spin(){
+  if(spinning){ setStatus('Already spinning…'); return; }
+  const total=totalBet(); if(total<=0){ setStatus('Place a bet first.'); return; }
+  spinning=true; const duration = 4600 + Math.floor(Math.random()*1400);
+  const targetIndex = Math.floor(Math.random()*numbers.length); const targetNum = numbers[targetIndex];
+  const step=(Math.PI*2)/numbers.length; const targetAngle=(targetIndex+0.5)*step;
+  spinSpeed = 0.42 + Math.random()*0.25; ballSpeed = -1.7 - Math.random()*0.6; setStatus('Spinning…');
+  const t0=performance.now();
+  function anim(t){ const dt=t-t0; const k=dt/duration; const ease=1-Math.pow(1-k,3);
+    spinAngle += spinSpeed*(1-ease)*0.98; ballAngle += ballSpeed*(1-ease)*1.02; drawWheel();
+    if(dt<duration){ requestAnimationFrame(anim); } else {
+      const wheelAngle=(spinAngle%(Math.PI*2)+Math.PI*2)%(Math.PI*2); ballAngle=wheelAngle+targetAngle; drawWheel(); finishSpin(targetNum);
+    }
+  } requestAnimationFrame(anim);
+}
+document.getElementById('spin').onclick=spin;
+/* Resolve */
+function finishSpin(num){
+  spinning=false; let win=0;
+  for(const k in betMap){
+    const amt=betMap[k];
+    if(k.startsWith('N')){ const n=parseInt(k.slice(1),10); if(n===num) win += amt*36; }
+    else if(k==='RED' && colors[num]==='red' && num!==0){ win += amt*2; }
+    else if(k==='BLACK' && colors[num]==='black' && num!==0){ win += amt*2; }
+    else if(k==='ODD' && num!==0 && num%2===1){ win += amt*2; }
+    else if(k==='EVEN' && num!==0 && num%2===0){ win += amt*2; }
+    else if(k==='LOW' && num>=1 && num<=18){ win += amt*2; }
+    else if(k==='HIGH' && num>=19 && num<=36){ win += amt*2; }
+    else if(k==='D1' && num>=1 && num<=12){ win += amt*3; }
+    else if(k==='D2' && num>=13 && num<=24){ win += amt*3; }
+    else if(k==='D3' && num>=25 && num<=36){ win += amt*3; }
+  }
+  for(const k in betMap) delete betMap[k];
+  balance += win; updateHud(); setStatus(`Result: ${num} (${colors[num]}) • You won ${win} demo.`);
+  document.querySelectorAll('.chipMark').forEach(x=>x.remove());
+  if(win>0){ showPeacock(); addWin("roulette"); }
+}
+
+/* ========= Blackjack ========= */
+const SUITS=['♠','♥','♦','♣']; const REDSUIT=new Set(['♥','♦']);
+function newDeck(){
+  const d=[];
+  for(const s of SUITS){ for(let v=1; v<=13; v++){ d.push({s, v}); } }
+  for(let i=d.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [d[i],d[j]]=[d[j],d[i]]; }
+  return d;
+}
+function valName(v){ if(v===1) return 'A'; if(v===11) return 'J'; if(v===12) return 'Q'; if(v===13) return 'K'; return String(v); }
+function cardEl(c){ const div=document.createElement('div'); div.className='card' + (REDSUIT.has(c.s)?' red':''); div.textContent=valName(c.v)+c.s; return div; }
+function handValue(hand){
+  let total=0, aces=0;
+  for(const c of hand){ let add = (c.v>10)?10:c.v; if(c.v===1){aces++; add=1;} total+=add; }
+  while(aces>0 && total+10<=21){ total+=10; aces--; }
+  return total;
+}
+let bjDeck=null, bjDealer=[], bjPlayer=[], bjActive=false, bjHidden=null, bjWins=0;
+const dealerRow=document.getElementById('dealerRow'), playerRow=document.getElementById('playerRow');
+function renderBJ(showDealer=false){
+  dealerRow.innerHTML=''; playerRow.innerHTML='';
+  bjDealer.forEach((c,i)=>{
+    if(i===0 && !showDealer && bjHidden){ const div=document.createElement('div'); div.className='card'; div.textContent='🂠'; dealerRow.appendChild(div); }
+    else dealerRow.appendChild(cardEl(c));
+  });
+  bjPlayer.forEach(c=>playerRow.appendChild(cardEl(c)));
+  document.getElementById('dealerVal').textContent='Value: ' + (showDealer? handValue(bjDealer): '??');
+  document.getElementById('playerVal').textContent='Value: ' + handValue(bjPlayer);
+}
+function resetBJ(){ bjDeck=newDeck(); bjDealer=[]; bjPlayer=[]; bjActive=false; bjHidden=null; document.getElementById('bjResult').textContent=''; renderBJ(false); }
+function dealBJ(){ resetBJ(); bjActive=true; bjDealer.push(bjDeck.pop()); bjHidden=bjDealer[0]; bjPlayer.push(bjDeck.pop()); bjDealer.push(bjDeck.pop()); bjPlayer.push(bjDeck.pop()); renderBJ(false); const pv=handValue(bjPlayer); if(pv===21){ standBJ(); } }
+function hitBJ(){ if(!bjActive) return; bjPlayer.push(bjDeck.pop()); renderBJ(false); const pv=handValue(bjPlayer); if(pv>21){ bjActive=false; document.getElementById('bjResult').textContent='Bust! Dealer wins.'; renderBJ(true); bjWins=0; } }
+function standBJ(){
+  if(!bjActive) return; renderBJ(true);
+  while(handValue(bjDealer)<17){ bjDealer.push(bjDeck.pop()); renderBJ(true); }
+  const dv=handValue(bjDealer), pv=handValue(bjPlayer); bjActive=false; let res='';
+  if(dv>21 || pv>dv){ res='You win!'; bjWins++; addWin("blackjack"); if(bjWins>=3){ showPeacock(); bjWins=0; } }
+  else if(pv<dv){ res='Dealer wins.'; bjWins=0; }
+  else res='Push.';
+  document.getElementById('bjResult').textContent=res;
+}
+document.getElementById('bjDeal').onclick=dealBJ;
+document.getElementById('bjHit').onclick=hitBJ;
+document.getElementById('bjStand').onclick=standBJ;
+document.getElementById('bjReset').onclick=resetBJ;
+resetBJ();
+
+/* ========= War ========= */
+const ranks = [2,3,4,5,6,7,8,9,10,11,12,13,14]; // 11=J 12=Q 13=K 14=A
+function rankName(r){ if(r===11) return 'J'; if(r===12) return 'Q'; if(r===13) return 'K'; if(r===14) return 'A'; return String(r); }
+function newWarDeck(){ const d=[]; for(const s of SUITS){ for(const r of ranks){ d.push({s, r}); } } for(let i=d.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [d[i],d[j]]=[d[j],d[i]]; } return d; }
+let warDeck=newWarDeck(), warP=0, warD=0, warStreak=0;
+function drawWarCard(){
+  if(warDeck.length<2) warDeck=newWarDeck();
+  const p=warDeck.pop(), d=warDeck.pop();
+  const pEl=document.createElement('div'); pEl.className='card' + (REDSUIT.has(p.s)?' red':''); pEl.textContent=rankName(p.r)+p.s;
+  const dEl=document.createElement('div'); dEl.className='card' + (REDSUIT.has(d.s)?' red':''); dEl.textContent=rankName(d.r)+d.s;
+  const pRow=document.getElementById('warPlayer'); const dRow=document.getElementById('warDealer');
+  pRow.innerHTML=''; dRow.innerHTML=''; pRow.appendChild(pEl); dRow.appendChild(dEl);
+  let txt='';
+  if(p.r>d.r){ warP++; warStreak++; addWin("war"); txt='You win the round!'; if(warStreak>=3){ showPeacock(); warStreak=0; } }
+  else if(p.r<d.r){ warD++; warStreak=0; txt='Dealer wins the round.'; }
+  else { txt='WAR! Tie round.'; }
+  document.getElementById('warResult').textContent = `${txt} Score You ${warP} — Dealer ${warD}`;
+}
+function resetWar(){ warDeck=newWarDeck(); warP=0; warD=0; warStreak=0; document.getElementById('warPlayer').innerHTML=''; document.getElementById('warDealer').innerHTML=''; document.getElementById('warResult').textContent=''; }
+document.getElementById('warDraw').onclick=drawWarCard;
+document.getElementById('warReset').onclick=resetWar;
+
+/* ========= 3‑Card Poker ========= */
+function deck3(){ return newDeck(); } // reuse 52
+const RANKS={SF:5, TK:4, ST:3, FL:2, PR:1, HC:0};
+function sortVals(vals){ return vals.slice().sort((a,b)=>a-b); }
+function isStraight(vals){
+  const s=[...new Set(vals)]; if(s.length!==3) return false;
+  s.sort((a,b)=>a-b);
+  // A can be 14; treat A-2-3 as straight
+  if(s[0]===2 && s[1]===3 && s[2]===14) return 3; // 3 high
+  return (s[0]+1===s[1] && s[1]+1===s[2]) ? s[2] : false;
+}
+function rank3(hand){
+  const suits=hand.map(c=>c.s);
+  const vals=hand.map(c=>c.v===1?14:(c.v>10?10:c.v)); // JQK=10 for high compare; A=14
+  const sorted=sortVals(vals);
+  const flush = (suits[0]===suits[1] && suits[1]===suits[2]);
+  const counts={}; sorted.forEach(v=>counts[v]=(counts[v]||0)+1);
+  const three = Object.values(counts).some(x=>x===3);
+  const pair = Object.values(counts).some(x=>x===2);
+  const straightHigh = isStraight(sorted);
+  if(straightHigh && flush) return {rank:RANKS.SF, hi:straightHigh, vals:sorted};
+  if(three) return {rank:RANKS.TK, hi:sorted[2], vals:sorted};
+  if(straightHigh) return {rank:RANKS.ST, hi:straightHigh, vals:sorted};
+  if(flush) return {rank:RANKS.FL, hi:sorted[2], vals:sorted};
+  if(pair){ const pv=Object.entries(counts).find(([k,v])=>v===2)[0]; return {rank:RANKS.PR, hi:parseInt(pv), vals:sorted}; }
+  return {rank:RANKS.HC, hi:sorted[2], vals:sorted};
+}
+function compareHands(a,b){
+  if(a.rank!==b.rank) return a.rank>b.rank?1:-1;
+  if(a.hi!==b.hi) return a.hi>b.hi?1:-1;
+  // fallback high cards
+  for(let i=2;i>=0;i--){ if(a.vals[i]!==b.vals[i]) return a.vals[i]>b.vals[i]?1:-1; }
+  return 0;
+}
+function ppName(r){
+  for(const [k,v] of Object.entries(RANKS)) if(v===r) return k;
+  return 'HC';
+}
+function ppPayout(rank){
+  // Pair+ payouts: Pair 1:1 • Flush 3:1 • Straight 6:1 • TK 30:1 • SF 40:1
+  if(rank===RANKS.SF) return 40;
+  if(rank===RANKS.TK) return 30;
+  if(rank===RANKS.ST) return 6;
+  if(rank===RANKS.FL) return 3;
+  if(rank===RANKS.PR) return 1;
+  return 0;
+}
+let ppDeck=null, ppDealerH=[], ppPlayerH=[], ppState='idle', ppAnte=100, ppPair=50, ppPlayed=false;
+function cardMini(c){ const div=document.createElement('div'); div.className='card' + (REDSUIT.has(c.s)?' red':''); const v=(c.v===1?'A':(c.v>10?({11:'J',12:'Q',13:'K'}[c.v]):c.v)); div.textContent=v+c.s; return div; }
+function renderPP(showDealer=false){
+  const dR=document.getElementById('ppDealer'), pR=document.getElementById('ppPlayer');
+  dR.innerHTML=''; pR.innerHTML='';
+  ppDealerH.forEach((c,i)=>{
+    if(!showDealer && i<3){ const div=document.createElement('div'); div.className='card'; div.textContent='🂠'; dR.appendChild(div); }
+    else dR.appendChild(cardMini(c));
+  });
+  ppPlayerH.forEach(c=>pR.appendChild(cardMini(c)));
+  document.getElementById('ppDealerVal').textContent='Rank: ' + (showDealer? ppName(rank3(ppDealerH).rank): '—');
+  document.getElementById('ppPlayerVal').textContent='Rank: ' + (ppPlayerH.length? ppName(rank3(ppPlayerH).rank): '—');
+}
+function resetPP(){ ppDeck=deck3(); ppDealerH=[]; ppPlayerH=[]; ppState='idle'; ppPlayed=false; document.getElementById('ppResult').textContent=''; renderPP(false); }
+function dealPP(){
+  resetPP(); ppState='dealt';
+  // deal 3 each
+  for(let i=0;i<3;i++){ ppPlayerH.push(ppDeck.pop()); ppDealerH.push(ppDeck.pop()); }
+  renderPP(false);
+  document.getElementById('ppResult').textContent = 'Dealt. Choose Play or Fold. (Ante 100 • Pair+ 50 optional)';
+}
+function foldPP(){
+  if(ppState!=='dealt') return;
+  document.getElementById('ppResult').textContent = 'You folded. Ante lost.';
+  ppState='done';
+}
+function playPP(){
+  if(ppState!=='dealt') return;
+  ppState='show'; renderPP(true);
+  const pr = rank3(ppPlayerH); const dr = rank3(ppDealerH);
+  // Pair+ pays regardless
+  const pairPay = ppPayout(pr.rank) * ppPair;
+  // Dealer qualifies Q high or better: implement as highest card >= 12? Q is 12 in our scheme (we used 10 for JQK; adjust)
+  // We'll treat qualification by high-card >= 12 relative to 14-scale with face cards 12/13/14; we mapped JQK to 10 earlier for values.
+  // Simpler common rule: dealer qualifies with Q-high or better -> we evaluate by original ranks where Q maps to 12.
+  function qualDealer(hand){
+    const vals=hand.map(c=> (c.v===1?14:(c.v))); // A=14, J=11, Q=12, K=13
+    const max=Math.max(...vals);
+    return max>=12; // Q or better
+  }
+  const dq = qualDealer(ppDealerH);
+  let text='';
+  if(!dq){
+    text += 'Dealer does not qualify. Ante pays 1:1, Play pushes. ';
+    text += (pairPay>0? `Pair+ pays ${pairPay}.`:'No Pair+ pay.');
+    addWin("poker"); showPeacock();
+  } else {
+    const cmp = compareHands(pr, dr);
+    if(cmp>0){ text+='You win! Ante + Play pay 1:1. '; addWin("poker"); showPeacock(); }
+    else if(cmp<0){ text+='Dealer wins. '; }
+    else { text+='Push. '; }
+    text += (pairPay>0? `Pair+ pays ${pairPay}.`:' No Pair+ pay.');
+  }
+  document.getElementById('ppResult').textContent = text;
+}
+document.getElementById('ppDeal').onclick=dealPP;
+document.getElementById('ppFold').onclick=foldPP;
+document.getElementById('ppPlay').onclick=playPP;
+document.getElementById('ppReset').onclick=resetPP;
+resetPP();
+
+/* Init HUD */
+updateHud();
+drawWheel();
+</script>
+</body>
+</html>
